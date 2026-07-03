@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÉCLAT — Klinik Estetika & Laser Presisi</title>
+<meta name="description" content="Éclat Aesthetic Clinic — Facial Glow, Laser Treatment, dan Botox oleh dokter spesialis kulit bersertifikat, dengan teknologi laser generasi terbaru.">
+
+<!--
+  ============================================================================
+  DEVELOPER NOTES — baca sebelum publish
+  ============================================================================
+  1. LOGO: belum ada file logo yang ter-upload ke sesi ini, jadi header memakai
+     wordmark teks "ÉCLAT" (font Fraunces). Cari komentar "GANTI LOGO DI SINI"
+     di dua tempat (navbar & footer) dan ganti dengan <img src="logo.png">.
+  2. FOTO DOKTER & BIO: foto di bawah adalah placeholder dari Unsplash (bukan
+     3 dokter asli di brief). Setiap <img> punya atribut onerror="imgFallback(...)"
+     sebagai jaring pengaman jika link Unsplash berubah — tetap ganti dengan
+     foto asli dari Google Drive begitu tersedia. Bio dokter juga contoh teks,
+     silakan sesuaikan dengan data asli.
+  3. NOMOR WHATSAPP: cari konstanta CLINIC_WHATSAPP_NUMBER di bagian <script>
+     paling bawah dan ganti dengan nomor asli klinik (format: 62xxxxxxxxxxx).
+  4. HARGA LAYANAN: harga di Treatment Menu adalah contoh/estimasi — sesuaikan
+     dengan price list resmi klinik.
+  ============================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bg: '#FBFAF7',
+          surface: '#F3F0EB',
+          surface2: '#ECE7DF',
+          rose: { DEFAULT: '#D9A8A0', deep: '#B9847A', pale: '#F3DDD7' },
+          gold: { DEFAULT: '#C4A05C', deep: '#A9823F' },
+          ink: { DEFAULT: '#2A2420', soft: '#6E6459' },
+        },
+        fontFamily: {
+          display: ['"Fraunces"', 'serif'],
+          body: ['"Manrope"', 'sans-serif'],
+        },
+        borderRadius: { '4xl': '2rem', '5xl': '2.5rem' },
+      }
+    }
+  }
+</script>
+
+<style>
+  /* ==========================================================================
+     DESIGN TOKENS — palet warna & garis dasar (dipakai lintas komponen custom)
+     ========================================================================== */
+  :root{
+    --bg:#FBFAF7;
+    --surface:#F3F0EB;
+    --rose:#D9A8A0;
+    --rose-deep:#B9847A;
+    --rose-pale:#F3DDD7;
+    --gold:#C4A05C;
+    --gold-deep:#A9823F;
+    --ink:#2A2420;
+    --ink-soft:#6E6459;
+    --line: rgba(42,36,32,.10);
+  }
+
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--ink); font-family:'Manrope',sans-serif; }
+  .font-display{ font-family:'Fraunces',serif; }
+
+  section[id]{ scroll-margin-top:5.5rem; }
+
+  ::selection{ background:var(--rose-pale); color:var(--ink); }
+
+  :focus-visible{ outline:2px solid var(--gold); outline-offset:3px; border-radius:2px; }
+
+  /* ==========================================================================
+     AMBIENT / STERILE-TECH BACKGROUND — grid halus ala kalibrasi instrumen
+     ========================================================================== */
+  .precision-grid{
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* ==========================================================================
+     GLASSMORPHISM
+     ========================================================================== */
+  .glass{
+    background: rgba(255,255,255,.6);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.7);
+  }
+
+  /* ==========================================================================
+     SIGNATURE ELEMENT — "Aperture Ring"
+     Cincin presisi ala lensa/aperture laser yang berputar pelan di sekeliling
+     foto dokter — menautkan tema "instrumen optik presisi" dengan kemewahan.
+     ========================================================================== */
+  .aperture-ring{ position:relative; }
+  .aperture-ring::before{
+    content:'';
+    position:absolute; inset:-10px;
+    border-radius:9999px;
+    padding:1.5px;
+    background: conic-gradient(from 0deg, var(--gold), transparent 22%, var(--rose) 50%, transparent 78%, var(--gold));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: spin 24s linear infinite;
+    opacity:.65;
+    transition: opacity .5s ease;
+  }
+  .aperture-ring:hover::before{ animation-duration:6s; opacity:1; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* small aperture icon used on treatment cards */
+  .aperture-icon{ transition: transform .6s cubic-bezier(.22,1,.36,1); transform-origin:50% 50%; }
+  .group:hover .aperture-icon{ transform: rotate(40deg) scale(1.08); }
+
+  /* ==========================================================================
+     BUTTONS
+     ========================================================================== */
+  .btn-gold{
+    display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color:#fff; font-weight:600; font-size:.875rem;
+    padding:.95rem 1.9rem; border-radius:9999px;
+    box-shadow: 0 12px 30px -12px rgba(169,130,63,.6);
+    transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
+    white-space:nowrap;
+  }
+  .btn-gold:hover{ transform: translateY(-2px); box-shadow:0 18px 36px -12px rgba(169,130,63,.7); }
+  .btn-gold:active{ transform: translateY(0); }
+
+  .btn-ghost{
+    display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+    border:1px solid var(--line); color:var(--ink);
+    font-weight:600; font-size:.875rem;
+    padding:.95rem 1.9rem; border-radius:9999px;
+    transition: border-color .3s ease, background .3s ease;
+  }
+  .btn-ghost:hover{ border-color:var(--gold); background: rgba(196,160,92,.07); }
+
+  /* ==========================================================================
+     SCROLL REVEAL
+     ========================================================================== */
+  .reveal{ opacity:0; transform:translateY(26px); transition: opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1); }
+  .reveal.is-visible{ opacity:1; transform:none; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    .aperture-ring::before{ animation:none; }
+    .aperture-icon{ transition:none; }
+  }
+
+  /* ==========================================================================
+     TREATMENT RADIO CARDS (booking modal)
+     ========================================================================== */
+  .treatment-option input{ position:absolute; opacity:0; pointer-events:none; }
+  .treatment-option .card-inner{ border:1px solid var(--line); transition: border-color .25s ease, background .25s ease, box-shadow .25s ease; }
+  .treatment-option input:checked + .card-inner{ border-color:var(--gold); background:var(--rose-pale); box-shadow:0 0 0 3px rgba(196,160,92,.16); }
+  .treatment-option input:checked + .card-inner .check-dot{ background:var(--gold); border-color:var(--gold); }
+  .treatment-option input:checked + .card-inner .check-dot::after{ opacity:1; }
+  .check-dot{ width:1.1rem; height:1.1rem; border-radius:9999px; border:1.5px solid var(--line); position:relative; flex-shrink:0; transition:.25s ease; }
+  .check-dot::after{ content:''; position:absolute; inset:3px; border-radius:9999px; background:#fff; opacity:0; transition:.2s ease; }
+
+  /* ==========================================================================
+     BOOKING MODAL — open/close transition
+     ========================================================================== */
+  #bookingModal{ transition: opacity .3s ease; opacity:0; }
+  #bookingModal.modal-open{ opacity:1; }
+  #bookingPanel{ transition: transform .4s cubic-bezier(.22,1,.36,1), opacity .4s ease; transform: translateY(18px) scale(.98); opacity:0; }
+  #bookingModal.modal-open #bookingPanel{ transform:translateY(0) scale(1); opacity:1; }
+
+  /* ==========================================================================
+     STICKY MOBILE CTA / FLOATING DESKTOP CTA
+     ========================================================================== */
+  #floatingCta{ opacity:0; transform:translateY(16px) scale(.95); pointer-events:none; transition: opacity .4s ease, transform .4s cubic-bezier(.22,1,.36,1); }
+  #floatingCta.show{ opacity:1; transform:none; pointer-events:auto; }
+
+  /* navbar state on scroll */
+  #mainNav{ transition: background-color .4s ease, box-shadow .4s ease, border-color .4s ease; }
+  #mainNav.nav-scrolled{ background-color: rgba(251,250,247,.85); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); }
+</style>
+</head>
+
+<body class="font-body bg-bg text-ink antialiased">
+
+<a href="#konten-utama" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">Lewati ke konten</a>
+
+<!-- ============================================================================
+     NAVBAR
+     ============================================================================ -->
+<header id="mainNav" class="fixed inset-x-0 top-0 z-50">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
+    <a href="#beranda" class="flex items-center gap-2">
+      <!-- GANTI LOGO DI SINI: ganti blok di bawah dengan <img src="logo.png" alt="Éclat" class="h-9 w-auto"> -->
+      <svg viewBox="0 0 32 32" class="h-8 w-8 text-gold-deep" aria-hidden="true">
+        <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/>
+        <path d="M16 5 L20 16 L16 27 L12 16 Z" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M16 5 L20 16 L16 27 L12 16 Z" fill="none" stroke="currentColor" stroke-width="1.1" transform="rotate(60 16 16)"/>
+        <path d="M16 5 L20 16 L16 27 L12 16 Z" fill="none" stroke="currentColor" stroke-width="1.1" transform="rotate(120 16 16)"/>
+      </svg>
+      <span class="font-display text-xl tracking-wide text-ink">ÉCLAT</span>
+    </a>
+
+    <div class="hidden items-center gap-9 md:flex">
+      <a href="#tentang" class="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft transition hover:text-ink">Keunggulan</a>
+      <a href="#dokter" class="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft transition hover:text-ink">Dokter</a>
+      <a href="#layanan" class="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft transition hover:text-ink">Layanan</a>
+      <a href="#kontak" class="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft transition hover:text-ink">Kontak</a>
+    </div>
+
+    <div class="hidden md:block">
+      <button type="button" data-open-booking class="btn-gold !py-2.5 !px-6 !text-[13px]">Jadwalkan Konsultasi</button>
+    </div>
+
+    <!-- mobile hamburger -->
+    <button id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Buka menu navigasi" class="flex h-10 w-10 items-center justify-center rounded-full border border-line md:hidden">
+      <svg id="iconMenu" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg id="iconClose" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </nav>
+
+  <!-- mobile menu -->
+  <div id="mobileMenu" class="hidden flex-col gap-1 border-t border-line bg-bg/95 px-6 py-4 backdrop-blur md:hidden">
+    <a href="#tentang" class="rounded-xl px-3 py-3 text-sm font-semibold text-ink-soft hover:bg-surface">Keunggulan</a>
+    <a href="#dokter" class="rounded-xl px-3 py-3 text-sm font-semibold text-ink-soft hover:bg-surface">Dokter</a>
+    <a href="#layanan" class="rounded-xl px-3 py-3 text-sm font-semibold text-ink-soft hover:bg-surface">Layanan</a>
+    <a href="#kontak" class="rounded-xl px-3 py-3 text-sm font-semibold text-ink-soft hover:bg-surface">Kontak</a>
+    <button type="button" data-open-booking class="btn-gold mt-2 w-full">Jadwalkan Konsultasi</button>
+  </div>
+</header>
+
+<main id="konten-utama">
+
+  <!-- ============================================================================
+       HERO
+       ============================================================================ -->
+  <section id="beranda" class="relative overflow-hidden pb-20 pt-32 md:pb-28 md:pt-40">
+    <div aria-hidden="true" class="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-rose/40 blur-3xl md:h-96 md:w-96"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-gold/20 blur-3xl"></div>
+    <div aria-hidden="true" class="precision-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_10%,transparent_72%)]"></div>
+
+    <div class="relative mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="grid items-center gap-16 lg:grid-cols-[1.05fr_1fr]">
+
+        <div class="reveal">
+          <span class="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/60 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft backdrop-blur">
+            Klinik Estetika &amp; Laser Presisi · Bandung
+          </span>
+
+          <h1 class="font-display mt-6 text-[2.5rem] leading-[1.1] text-ink sm:text-5xl lg:text-[3.4rem]">
+            Kulit Bercahaya,<br class="hidden sm:block">
+            Dirawat Secara <em class="italic font-medium text-rose-deep">Presisi</em>.
+          </h1>
+
+          <p class="mt-6 max-w-md text-[15px] leading-relaxed text-ink-soft md:text-base">
+            Éclat memadukan teknologi laser generasi terbaru dengan sentuhan personal dokter spesialis kulit — di ruang perawatan privat kelas atas.
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <button type="button" data-open-booking class="btn-gold">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.77.46 3.45 1.32 4.94L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Z" opacity=".18"/><path d="M17.47 14.38c-.29-.15-1.7-.84-1.96-.93-.26-.1-.46-.15-.65.15-.19.29-.75.93-.92 1.12-.17.19-.34.22-.63.07-.29-.15-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.61-2-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.19-.29.29-.48.1-.19.05-.36-.02-.51-.07-.15-.65-1.57-.89-2.15-.23-.56-.47-.48-.65-.49-.17-.01-.36-.01-.55-.01-.19 0-.51.07-.77.36-.26.29-1.01.99-1.01 2.41 0 1.42 1.04 2.79 1.18 2.98.15.19 2.05 3.13 4.97 4.39.69.3 1.23.48 1.65.61.69.22 1.32.19 1.82.11.55-.08 1.7-.7 1.94-1.37.24-.68.24-1.26.17-1.38-.07-.12-.26-.19-.55-.34Z"/></svg>
+              Jadwalkan Konsultasi Dokter
+            </button>
+            <a href="#layanan" class="btn-ghost">Lihat Layanan</a>
+          </div>
+
+          <div class="mt-10 flex items-center gap-4 border-t border-line pt-6">
+            <div class="flex -space-x-3">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=100&q=80" onerror="imgFallback(this,'eclat-avatar1',100,100)" alt="" class="h-9 w-9 rounded-full border-2 border-bg object-cover">
+              <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=100&q=80" onerror="imgFallback(this,'eclat-avatar2',100,100)" alt="" class="h-9 w-9 rounded-full border-2 border-bg object-cover">
+              <img src="https://images.unsplash.com/photo-1612531386530-97286d97c2d2?auto=format&fit=crop&w=100&q=80" onerror="imgFallback(this,'eclat-avatar3',100,100)" alt="" class="h-9 w-9 rounded-full border-2 border-bg object-cover">
+            </div>
+            <p class="text-[13px] text-ink-soft"><span class="font-semibold text-ink">500+ pasien</span> dirawat dengan presisi klinis</p>
+          </div>
+        </div>
+
+        <div class="reveal [transition-delay:150ms]">
+          <div class="relative">
+            <div class="aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-2xl shadow-ink/10 ring-1 ring-black/5">
+              <img
+                src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1000&q=80"
+                onerror="imgFallback(this,'eclat-hero',1000,1250)"
+                alt="Dokter spesialis kulit Éclat mengoperasikan perangkat laser presisi di ruang perawatan modern"
+                class="h-full w-full object-cover">
+            </div>
+
+            <!-- floating glass stat card -->
+            <div class="glass absolute -bottom-6 -left-6 w-[13.5rem] rounded-2xl p-4 shadow-xl md:-left-10">
+              <p class="font-display text-3xl text-ink">4.9<span class="font-body text-sm text-ink-soft">/5</span></p>
+              <p class="mt-1 text-[11px] uppercase tracking-wide text-ink-soft">dari 500+ ulasan pasien</p>
+            </div>
+
+            <!-- floating badge -->
+            <div class="glass absolute -right-4 -top-4 hidden rounded-2xl px-4 py-3 shadow-xl sm:block">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-gold-deep">3 Dokter Sp.KK</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================================
+       TRUST STRIP
+       ============================================================================ -->
+  <section class="border-y border-line bg-white/50">
+    <div class="reveal mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-4 px-6 py-6 text-center">
+      <span class="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-soft">Tersertifikasi BPOM</span>
+      <span class="hidden h-3 w-px bg-line sm:block"></span>
+      <span class="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-soft">Dokter Spesialis Kulit (Sp.KK)</span>
+      <span class="hidden h-3 w-px bg-line sm:block"></span>
+      <span class="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-soft">Teknologi Laser Bersertifikat FDA</span>
+      <span class="hidden h-3 w-px bg-line sm:block"></span>
+      <span class="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-soft">Ruang Steril Grade Medis</span>
+    </div>
+  </section>
+
+  <!-- ============================================================================
+       TECHNOLOGY / WHY US
+       ============================================================================ -->
+  <section id="tentang" class="py-24 md:py-32">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="reveal mx-auto max-w-xl text-center">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-deep">Standar Klinis Kami</p>
+        <h2 class="font-display mt-4 text-3xl text-ink sm:text-4xl">Presisi Rumah Sakit, Rasa Sebuah Suite Privat</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-ink-soft">Setiap detail — dari sterilisasi hingga sentuhan akhir — dirancang agar Anda merasa aman sekaligus dimanjakan.</p>
+      </div>
+
+      <div class="mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="reveal">
+          <svg class="h-8 w-8 text-gold-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h3 class="font-display mt-5 text-lg text-ink">Sterilisasi Grade Medis</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">Setiap ruang perawatan disterilkan mengikuti protokol setara rumah sakit sebelum dan sesudah tindakan.</p>
+        </div>
+        <div class="reveal [transition-delay:100ms]">
+          <svg class="h-8 w-8 text-gold-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+          <h3 class="font-display mt-5 text-lg text-ink">Laser Generasi Terbaru</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">Perangkat presisi tinggi untuk hasil optimal dengan waktu pemulihan yang jauh lebih singkat.</p>
+        </div>
+        <div class="reveal [transition-delay:200ms]">
+          <svg class="h-8 w-8 text-gold-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M8.5 12.5 7 22l5-3 5 3-1.5-9.5"/></svg>
+          <h3 class="font-display mt-5 text-lg text-ink">Dokter Spesialis Bersertifikat</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">Ditangani langsung oleh dokter Sp.KK berpengalaman — bukan sekadar asisten terapis.</p>
+        </div>
+        <div class="reveal [transition-delay:300ms]">
+          <svg class="h-8 w-8 text-gold-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <h3 class="font-display mt-5 text-lg text-ink">Ruang Konsultasi Privat</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">Privasi penuh dari sesi konsultasi awal hingga perawatan selesai.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================================
+       DOCTOR PROFILES
+       ============================================================================ -->
+  <section id="dokter" class="bg-surface py-24 md:py-32">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="reveal mx-auto max-w-xl text-center">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-deep">Tim Medis</p>
+        <h2 class="font-display mt-4 text-3xl text-ink sm:text-4xl">Ditangani Langsung oleh Dokter Spesialis</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-ink-soft">Tim kami memadukan keahlian dermatologi klinis dengan pemahaman estetika modern.</p>
+      </div>
+
+      <div class="mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
+
+        <!-- Doctor 1 -->
+        <article class="reveal flex flex-col items-center text-center">
+          <div class="aperture-ring">
+            <div class="h-40 w-40 overflow-hidden rounded-full ring-4 ring-bg">
+              <img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=500&q=80" onerror="imgFallback(this,'eclat-doc1',500,500)" alt="dr. Amara Wijaya, Sp.KK sedang mengoperasikan perangkat laser di ruang perawatan Éclat" class="h-full w-full object-cover">
+            </div>
+          </div>
+          <h3 class="font-display mt-6 text-xl text-ink">dr. Amara Wijaya, Sp.KK</h3>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-deep">Dermatologi Laser &amp; Peremajaan Kulit</p>
+          <p class="mt-3 max-w-xs text-sm leading-relaxed text-ink-soft">Lebih dari 10 tahun menangani kasus pigmentasi dan peremajaan kulit dengan pendekatan berbasis riset klinis.</p>
+          <button type="button" data-open-booking data-doctor="dr. Amara Wijaya, Sp.KK" class="mt-5 text-[13px] font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4 transition hover:text-gold-deep">Konsultasi dengan dr. Amara</button>
+        </article>
+
+        <!-- Doctor 2 -->
+        <article class="reveal flex flex-col items-center text-center [transition-delay:120ms]">
+          <div class="aperture-ring">
+            <div class="h-40 w-40 overflow-hidden rounded-full ring-4 ring-bg">
+              <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=500&q=80" onerror="imgFallback(this,'eclat-doc2',500,500)" alt="dr. Reza Pratama, Sp.KK(K) sedang melakukan tindakan laser fraksional" class="h-full w-full object-cover">
+            </div>
+          </div>
+          <h3 class="font-display mt-6 text-xl text-ink">dr. Reza Pratama, Sp.KK(K)</h3>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-deep">Konsultan Dermatologi Estetika</p>
+          <p class="mt-3 max-w-xs text-sm leading-relaxed text-ink-soft">Fokus pada teknologi laser fraksional dan penanganan bekas luka dengan hasil yang terukur.</p>
+          <button type="button" data-open-booking data-doctor="dr. Reza Pratama, Sp.KK(K)" class="mt-5 text-[13px] font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4 transition hover:text-gold-deep">Konsultasi dengan dr. Reza</button>
+        </article>
+
+        <!-- Doctor 3 -->
+        <article class="reveal flex flex-col items-center text-center [transition-delay:240ms]">
+          <div class="aperture-ring">
+            <div class="h-40 w-40 overflow-hidden rounded-full ring-4 ring-bg">
+              <img src="https://images.unsplash.com/photo-1612531386530-97286d97c2d2?auto=format&fit=crop&w=500&q=80" onerror="imgFallback(this,'eclat-doc3',500,500)" alt="dr. Clara Santoso, Sp.KK sedang berkonsultasi dengan pasien" class="h-full w-full object-cover">
+            </div>
+          </div>
+          <h3 class="font-display mt-6 text-xl text-ink">dr. Clara Santoso, Sp.KK</h3>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-deep">Toksin Botulinum &amp; Filler</p>
+          <p class="mt-3 max-w-xs text-sm leading-relaxed text-ink-soft">Dikenal atas pendekatan "natural look" yang personal untuk setiap bentuk wajah.</p>
+          <button type="button" data-open-booking data-doctor="dr. Clara Santoso, Sp.KK" class="mt-5 text-[13px] font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4 transition hover:text-gold-deep">Konsultasi dengan dr. Clara</button>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================================
+       TREATMENT MENU
+       ============================================================================ -->
+  <section id="layanan" class="py-24 md:py-32">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="reveal mx-auto max-w-xl text-center">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-deep">Layanan Unggulan</p>
+        <h2 class="font-display mt-4 text-3xl text-ink sm:text-4xl">Perawatan yang Disesuaikan untuk Kulit Anda</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-ink-soft">Tiga perawatan andalan kami, masing-masing dirancang bersama dokter spesialis kulit.</p>
+      </div>
+
+      <div class="mt-16 grid gap-8 md:grid-cols-3">
+
+        <!-- Facial Glow -->
+        <div class="group reveal flex flex-col rounded-[2rem] border border-line bg-white/70 p-8 shadow-sm shadow-ink/5 transition hover:shadow-lg hover:shadow-ink/10">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Perawatan Wajah</span>
+          <svg viewBox="0 0 48 48" class="aperture-icon mt-5 h-10 w-10 text-gold-deep" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="24" cy="24" r="19" stroke-opacity=".3"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85" transform="rotate(60 24 24)"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85" transform="rotate(120 24 24)"/>
+            </g>
+          </svg>
+          <h3 class="font-display mt-6 text-2xl text-ink">Facial Glow</h3>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">Perawatan facial mendalam yang membersihkan, melembapkan, dan mengembalikan kecerahan kulit secara instan.</p>
+          <div class="mt-6 flex items-baseline gap-1.5 border-t border-line pt-6">
+            <span class="text-[11px] uppercase tracking-wide text-ink-soft">Mulai dari</span>
+            <span class="font-display text-xl text-ink">Rp450.000</span>
+          </div>
+          <button type="button" data-open-booking data-treatment="Facial Glow" class="btn-ghost mt-6 w-full">Pilih Perawatan Ini</button>
+        </div>
+
+        <!-- Laser Treatment (raised / highlighted) -->
+        <div class="group reveal relative flex flex-col rounded-[2rem] border border-gold/50 bg-white p-8 shadow-xl shadow-ink/10 lg:-mt-6 [transition-delay:100ms]">
+          <span class="absolute -top-3 left-8 rounded-full bg-gradient-to-r from-gold to-gold-deep px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">Paling Diminati</span>
+          <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Teknologi Laser</span>
+          <svg viewBox="0 0 48 48" class="aperture-icon mt-5 h-10 w-10 text-gold-deep" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="24" cy="24" r="19" stroke-opacity=".3"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85" transform="rotate(60 24 24)"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85" transform="rotate(120 24 24)"/>
+            </g>
+          </svg>
+          <h3 class="font-display mt-6 text-2xl text-ink">Laser Treatment</h3>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">Laser presisi tinggi untuk pigmentasi, pori besar, dan peremajaan kulit menyeluruh dengan downtime minimal.</p>
+          <div class="mt-6 flex items-baseline gap-1.5 border-t border-line pt-6">
+            <span class="text-[11px] uppercase tracking-wide text-ink-soft">Mulai dari</span>
+            <span class="font-display text-xl text-ink">Rp1.200.000</span>
+          </div>
+          <button type="button" data-open-booking data-treatment="Laser Treatment" class="btn-gold mt-6 w-full">Pilih Perawatan Ini</button>
+        </div>
+
+        <!-- Botox -->
+        <div class="group reveal flex flex-col rounded-[2rem] border border-line bg-white/70 p-8 shadow-sm shadow-ink/5 transition hover:shadow-lg hover:shadow-ink/10 [transition-delay:200ms]">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Injeksi Estetika</span>
+          <svg viewBox="0 0 48 48" class="aperture-icon mt-5 h-10 w-10 text-gold-deep" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="24" cy="24" r="19" stroke-opacity=".3"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85" transform="rotate(60 24 24)"/>
+              <path d="M24 8 L30 24 L24 40 L18 24 Z" stroke-opacity=".85" transform="rotate(120 24 24)"/>
+            </g>
+          </svg>
+          <h3 class="font-display mt-6 text-2xl text-ink">Botox</h3>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">Toksin botulinum untuk hasil tampak muda yang natural, halus, dan tahan lama — disuntikkan langsung oleh dokter.</p>
+          <div class="mt-6 flex items-baseline gap-1.5 border-t border-line pt-6">
+            <span class="text-[11px] uppercase tracking-wide text-ink-soft">Mulai dari</span>
+            <span class="font-display text-xl text-ink">Rp2.500.000</span>
+          </div>
+          <button type="button" data-open-booking data-treatment="Botox" class="btn-ghost mt-6 w-full">Pilih Perawatan Ini</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================================
+       CTA BANNER
+       ============================================================================ -->
+  <section class="px-6 py-4 lg:px-10">
+    <div class="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-rose via-rose-pale to-gold/40 px-8 py-16 text-center shadow-xl md:py-20">
+      <div aria-hidden="true" class="precision-grid pointer-events-none absolute inset-0 opacity-20"></div>
+      <div class="relative">
+        <h2 class="font-display mx-auto max-w-2xl text-3xl text-ink sm:text-4xl">Siap Menampilkan Versi Terbaik Kulit Anda?</h2>
+        <p class="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-ink/80">Konsultasikan kondisi kulit Anda dengan dokter spesialis kami — tanpa komitmen, tanpa tekanan.</p>
+        <button type="button" data-open-booking class="btn-gold mx-auto mt-8">Jadwalkan Konsultasi Dokter</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================================
+     FOOTER
+     ============================================================================ -->
+<footer id="kontak" class="mt-16 border-t border-line bg-ink text-white/80">
+  <div class="mx-auto max-w-7xl px-6 py-16 lg:px-10">
+    <div class="grid gap-12 md:grid-cols-[1.3fr_1fr_1fr]">
+      <div>
+        <a href="#beranda" class="flex items-center gap-2">
+          <!-- GANTI LOGO DI SINI: versi terang untuk background gelap -->
+          <svg viewBox="0 0 32 32" class="h-7 w-7 text-gold" aria-hidden="true">
+            <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".5"/>
+            <path d="M16 5 L20 16 L16 27 L12 16 Z" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M16 5 L20 16 L16 27 L12 16 Z" fill="none" stroke="currentColor" stroke-width="1.1" transform="rotate(60 16 16)"/>
+            <path d="M16 5 L20 16 L16 27 L12 16 Z" fill="none" stroke="currentColor" stroke-width="1.1" transform="rotate(120 16 16)"/>
+          </svg>
+          <span class="font-display text-lg tracking-wide text-white">ÉCLAT</span>
+        </a>
+        <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/55">Klinik estetika dan laser presisi dengan pendekatan medis klinis dan sentuhan kemewahan personal.</p>
+        <p class="mt-6 text-xs leading-relaxed text-white/35">Informasi pada situs ini bersifat umum dan bukan pengganti diagnosis medis. Hasil perawatan dapat bervariasi pada setiap individu.</p>
+      </div>
+
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/50">Klinik</p>
+        <ul class="mt-4 space-y-3 text-sm">
+          <li><a href="#tentang" class="text-white/70 transition hover:text-gold">Keunggulan</a></li>
+          <li><a href="#dokter" class="text-white/70 transition hover:text-gold">Dokter</a></li>
+          <li><a href="#layanan" class="text-white/70 transition hover:text-gold">Layanan</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/50">Kontak</p>
+        <ul class="mt-4 space-y-3 text-sm text-white/70">
+          <li>Jl. Riau No. 21, Bandung, Jawa Barat</li>
+          <li>Buka Setiap Hari · 09.00–20.00 WIB</li>
+          <li><a href="https://wa.me/6281234567890" class="transition hover:text-gold">+62 812-3456-7890</a></li>
+          <li><a href="mailto:halo@eclatclinic.id" class="transition hover:text-gold">halo@eclatclinic.id</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/40 md:flex-row">
+      <p>© 2026 Éclat Aesthetic Clinic. Seluruh hak cipta dilindungi.</p>
+      <div class="flex items-center gap-4">
+        <a href="#" aria-label="Instagram Éclat" class="transition hover:text-gold">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>
+        </a>
+        <a href="https://wa.me/6281234567890" aria-label="WhatsApp Éclat" class="transition hover:text-gold">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.77.46 3.45 1.32 4.94L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.43 12.38c-.29-.15-1.7-.84-1.96-.93-.26-.1-.46-.15-.65.15-.19.29-.75.93-.92 1.12-.17.19-.34.22-.63.07-.29-.15-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.61-2-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.19-.29.29-.48.1-.19.05-.36-.02-.51-.07-.15-.65-1.57-.89-2.15-.23-.56-.47-.48-.65-.49-.17-.01-.36-.01-.55-.01-.19 0-.51.07-.77.36-.26.29-1.01.99-1.01 2.41 0 1.42 1.04 2.79 1.18 2.98.15.19 2.05 3.13 4.97 4.39.69.3 1.23.48 1.65.61.69.22 1.32.19 1.82.11.55-.08 1.7-.7 1.94-1.37.24-.68.24-1.26.17-1.38-.07-.12-.26-.19-.55-.34Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================================
+     STICKY MOBILE CTA BAR
+     ============================================================================ -->
+<div class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur md:hidden" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+  <button type="button" data-open-booking class="btn-gold w-full">Jadwalkan Konsultasi Dokter</button>
+</div>
+
+<!-- ============================================================================
+     FLOATING DESKTOP CTA
+     ============================================================================ -->
+<button id="floatingCta" type="button" data-open-booking class="fixed bottom-8 right-8 z-40 hidden items-center gap-2 md:inline-flex btn-gold shadow-2xl">
+  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.77.46 3.45 1.32 4.94L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Z" opacity=".18"/><path d="M17.47 14.38c-.29-.15-1.7-.84-1.96-.93-.26-.1-.46-.15-.65.15-.19.29-.75.93-.92 1.12-.17.19-.34.22-.63.07-.29-.15-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.61-2-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.19-.29.29-.48.1-.19.05-.36-.02-.51-.07-.15-.65-1.57-.89-2.15-.23-.56-.47-.48-.65-.49-.17-.01-.36-.01-.55-.01-.19 0-.51.07-.77.36-.26.29-1.01.99-1.01 2.41 0 1.42 1.04 2.79 1.18 2.98.15.19 2.05 3.13 4.97 4.39.69.3 1.23.48 1.65.61.69.22 1.32.19 1.82.11.55-.08 1.7-.7 1.94-1.37.24-.68.24-1.26.17-1.38-.07-.12-.26-.19-.55-.34Z"/></svg>
+  Konsultasi Sekarang
+</button>
+
+<!-- ============================================================================
+     BOOKING MODAL
+     ============================================================================ -->
+<div id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle" class="fixed inset-0 z-[60] hidden items-center justify-center bg-ink/40 p-4 backdrop-blur-sm">
+  <div id="bookingPanel" class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[2rem] bg-white p-7 shadow-2xl ring-1 ring-black/5 sm:p-9">
+
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-gold-deep">Konsultasi Dokter</p>
+        <h2 id="bookingTitle" class="font-display mt-2 text-2xl text-ink">Jadwalkan Konsultasi Anda</h2>
+      </div>
+      <button id="closeBookingBtn" type="button" aria-label="Tutup form" class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-line transition hover:border-gold hover:text-gold-deep">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <p class="mt-2 text-sm leading-relaxed text-ink-soft">Isi data di bawah — Anda akan diarahkan ke WhatsApp klinik dengan pesan yang sudah terisi otomatis.</p>
+
+    <form id="bookingForm" class="mt-7 space-y-5" novalidate>
+      <input type="hidden" id="doctorField" value="">
+
+      <div>
+        <label for="nameInput" class="text-[13px] font-semibold text-ink">Nama Lengkap</label>
+        <input id="nameInput" name="name" type="text" required autocomplete="name" placeholder="mis. Anisa Putri" class="mt-2 w-full rounded-xl border border-line bg-surface/60 px-4 py-3 text-sm text-ink placeholder:text-ink-soft/60 focus:border-gold focus:bg-white focus:outline-none">
+      </div>
+
+      <div>
+        <label for="phoneInput" class="text-[13px] font-semibold text-ink">Nomor WhatsApp</label>
+        <input id="phoneInput" name="phone" type="tel" required autocomplete="tel" placeholder="08xx-xxxx-xxxx" class="mt-2 w-full rounded-xl border border-line bg-surface/60 px-4 py-3 text-sm text-ink placeholder:text-ink-soft/60 focus:border-gold focus:bg-white focus:outline-none">
+      </div>
+
+      <fieldset>
+        <legend class="text-[13px] font-semibold text-ink">Pilih Perawatan</legend>
+        <div class="mt-2.5 space-y-2.5">
+          <label class="treatment-option block cursor-pointer">
+            <input type="radio" name="treatment" value="Facial Glow" required>
+            <span class="card-inner flex items-center justify-between rounded-xl px-4 py-3">
+              <span class="text-sm font-medium text-ink">Facial Glow</span>
+              <span class="check-dot"></span>
+            </span>
+          </label>
+          <label class="treatment-option block cursor-pointer">
+            <input type="radio" name="treatment" value="Laser Treatment">
+            <span class="card-inner flex items-center justify-between rounded-xl px-4 py-3">
+              <span class="text-sm font-medium text-ink">Laser Treatment</span>
+              <span class="check-dot"></span>
+            </span>
+          </label>
+          <label class="treatment-option block cursor-pointer">
+            <input type="radio" name="treatment" value="Botox">
+            <span class="card-inner flex items-center justify-between rounded-xl px-4 py-3">
+              <span class="text-sm font-medium text-ink">Botox</span>
+              <span class="check-dot"></span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div>
+        <label for="noteInput" class="text-[13px] font-semibold text-ink">Catatan Tambahan <span class="font-normal text-ink-soft">(opsional)</span></label>
+        <textarea id="noteInput" name="note" rows="3" placeholder="mis. jadwal yang diinginkan, keluhan kulit, dll." class="mt-2 w-full resize-none rounded-xl border border-line bg-surface/60 px-4 py-3 text-sm text-ink placeholder:text-ink-soft/60 focus:border-gold focus:bg-white focus:outline-none"></textarea>
+      </div>
+
+      <p id="formError" class="hidden rounded-xl bg-rose-pale px-4 py-2.5 text-[13px] text-rose-deep">Mohon lengkapi nama, nomor WhatsApp, dan pilih satu perawatan.</p>
+
+      <button id="submitBookingBtn" type="submit" class="btn-gold w-full">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.77.46 3.45 1.32 4.94L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Z" opacity=".18"/><path d="M17.47 14.38c-.29-.15-1.7-.84-1.96-.93-.26-.1-.46-.15-.65.15-.19.29-.75.93-.92 1.12-.17.19-.34.22-.63.07-.29-.15-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.61-2-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.19-.29.29-.48.1-.19.05-.36-.02-.51-.07-.15-.65-1.57-.89-2.15-.23-.56-.47-.48-.65-.49-.17-.01-.36-.01-.55-.01-.19 0-.51.07-.77.36-.26.29-1.01.99-1.01 2.41 0 1.42 1.04 2.79 1.18 2.98.15.19 2.05 3.13 4.97 4.39.69.3 1.23.48 1.65.61.69.22 1.32.19 1.82.11.55-.08 1.7-.7 1.94-1.37.24-.68.24-1.26.17-1.38-.07-.12-.26-.19-.55-.34Z"/></svg>
+        Kirim ke WhatsApp
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================================
+     SCRIPTS
+     ============================================================================ -->
+<script>
+  // --------------------------------------------------------------------------
+  // GANTI DENGAN NOMOR WHATSAPP ASLI KLINIK (format: kode negara tanpa "+", tanpa 0 di depan)
+  // --------------------------------------------------------------------------
+  const CLINIC_WHATSAPP_NUMBER = '6281234567890';
+
+  // --------------------------------------------------------------------------
+  // Image fallback: jika foto placeholder Unsplash gagal dimuat, ganti dengan
+  // gambar seeded yang selalu tersedia, supaya layout tidak pernah tampil rusak.
+  // --------------------------------------------------------------------------
+  function imgFallback(el, seed, w, h){
+    el.onerror = null;
+    el.src = `https://picsum.photos/seed/${seed}/${w || 800}/${h || 1000}`;
+  }
+
+  // --------------------------------------------------------------------------
+  // Mobile nav toggle
+  // --------------------------------------------------------------------------
+  const navToggle = document.getElementById('navToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const iconMenu = document.getElementById('iconMenu');
+  const iconClose = document.getElementById('iconClose');
+
+  navToggle.addEventListener('click', () => {
+    const willOpen = mobileMenu.classList.contains('hidden');
+    mobileMenu.classList.toggle('hidden', !willOpen);
+    mobileMenu.classList.toggle('flex', willOpen);
+    iconMenu.classList.toggle('hidden', willOpen);
+    iconClose.classList.toggle('hidden', !willOpen);
+    navToggle.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      mobileMenu.classList.remove('flex');
+      iconMenu.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // Navbar background + floating CTA visibility on scroll
+  // --------------------------------------------------------------------------
+  const mainNav = document.getElementById('mainNav');
+  const floatingCta = document.getElementById('floatingCta');
+
+  window.addEventListener('scroll', () => {
+    mainNav.classList.toggle('nav-scrolled', window.scrollY > 30);
+    floatingCta.classList.toggle('show', window.scrollY > 560);
+  }, { passive: true });
+
+  // --------------------------------------------------------------------------
+  // Scroll reveal animations
+  // --------------------------------------------------------------------------
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+
+  // --------------------------------------------------------------------------
+  // Booking modal open / close
+  // --------------------------------------------------------------------------
+  const modal = document.getElementById('bookingModal');
+  const nameInput = document.getElementById('nameInput');
+  const doctorField = document.getElementById('doctorField');
+  const treatmentRadios = document.querySelectorAll('input[name="treatment"]');
+  let lastFocusedEl = null;
+
+  function openBooking(treatment, doctor) {
+    lastFocusedEl = document.activeElement;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    requestAnimationFrame(() => modal.classList.add('modal-open'));
+    document.body.style.overflow = 'hidden';
+
+    treatmentRadios.forEach(r => { r.checked = treatment ? (r.value === treatment) : false; });
+    doctorField.value = doctor || '';
+
+    setTimeout(() => nameInput.focus(), 300);
+  }
+
+  function closeBooking() {
+    modal.classList.remove('modal-open');
+    document.body.style.overflow = '';
+    setTimeout(() => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }, 300);
+    if (lastFocusedEl) lastFocusedEl.focus();
+  }
+
+  document.querySelectorAll('[data-open-booking]').forEach(btn => {
+    btn.addEventListener('click', () => openBooking(btn.dataset.treatment, btn.dataset.doctor));
+  });
+
+  document.getElementById('closeBookingBtn').addEventListener('click', closeBooking);
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeBooking();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeBooking();
+  });
+
+  // --------------------------------------------------------------------------
+  // Form submit -> build WhatsApp deep link with pre-filled message
+  // --------------------------------------------------------------------------
+  const bookingForm = document.getElementById('bookingForm');
+  const formError = document.getElementById('formError');
+  const submitBookingBtn = document.getElementById('submitBookingBtn');
+
+  bookingForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const form = this;
+
+    const name = document.getElementById('nameInput').value.trim();
+    const phone = document.getElementById('phoneInput').value.trim();
+    const treatmentEl = document.querySelector('input[name="treatment"]:checked');
+    const note = document.getElementById('noteInput').value.trim();
+    const doctor = doctorField.value.trim();
+
+    if (!name || !phone || !treatmentEl) {
+      formError.classList.remove('hidden');
+      return;
+    }
+    formError.classList.add('hidden');
+
+    const treatment = treatmentEl.value;
+    let message = `Halo Klinik ÉCLAT, saya ingin menjadwalkan konsultasi untuk perawatan ${treatment}.\n\n`;
+    message += `Nama: ${name}\n`;
+    message += `No. WhatsApp: ${phone}\n`;
+    if (doctor) message += `Dokter pilihan: ${doctor}\n`;
+    if (note) message += `Catatan: ${note}\n`;
+
+    const originalText = submitBookingBtn.innerHTML;
+    submitBookingBtn.disabled = true;
+    submitBookingBtn.textContent = 'Membuka WhatsApp...';
+
+    setTimeout(() => {
+      const url = `https://wa.me/${CLINIC_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener');
+      submitBookingBtn.disabled = false;
+      submitBookingBtn.innerHTML = originalText;
+      closeBooking();
+      form.reset();
+    }, 500);
+  });
+</script>
+</body>
+</html>
